@@ -1,38 +1,39 @@
-name: Deploy a Producción en Azure
+name: Despliegue CI/CD a VPS con Apache
 
 on:
   push:
-    branches:
-      - main # O master, dependiendo de tu repositorio
+    branches: [ "main" ]
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-    - name: 1. Obtener código fuente
+    - name: Checkout del repositorio
       uses: actions/checkout@v4
 
-    - name: 2. Configurar entorno Node.js
+    - name: Configurar Node.js v22
       uses: actions/setup-node@v4
       with:
         node-version: '22'
         cache: 'npm'
 
-    - name: 3. Instalar dependencias puras
+    - name: Instalar dependencias (npm ci)
       run: npm ci
 
-    - name: 4. Compilar Aplicación (Aislada y Optimizada)
+    - name: Compilar Angular para Producción (Sin telemetría)
       run: |
         npx ng analytics off
         npm run build -- --configuration production
 
-    - name: 5. Desplegar al servidor IaaS vía SSH
+    - name: Despliegue automático a Apache (VPS)
       uses: appleboy/scp-action@v0.1.7
       with:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.KEY }}
+        # Mantenemos la ruta de tu proyecto detectada anteriormente
         source: "dist/posts-get/browser/*"
-        target: "/var/www/mi-app"
+        # NUEVO DESTINO SEGÚN EL ENUNCIADO
+        target: "/var/www/html/examen"
         strip_components: 3
